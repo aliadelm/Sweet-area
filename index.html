@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sweet area store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5dbc9 0%, #F4d1b8 50%, #F4d1b8 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #F4d1b8 0%, #fccba8 100%);
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .store-title {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-btn.active {
+            background: rgba(255,255,255,0.3);
+            text-decoration: underline;
+        }
+
+        .lang-btn {
+            background: white;
+            color: #181618;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-btn:hover {
+            background: #686868;
+        }
+
+        .cart-badge {
+            background: #000000;
+            color: white;
+            border-radius: 50%;
+            padding: 4px 8px;
+            font-size: 12px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, #f4d8c4 0%, #e9b38d 50%, #F4d1b8 100%);
+            border-radius: 30px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            background: linear-gradient(90deg, #ffffff 0%, #e7e5e8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 24px;
+            color: #f5f1f6;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 40px;
+            color: #efefef;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #080808;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 20px;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #f7d8c2 0%, #f6ccae 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart-btn:hover {
+            background: linear-gradient(90deg, #f6ccae 0%, #f6ccae 100%);
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .payment-modal {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .payment-modal {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #000;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .payment-option {
+            padding: 15px;
+            border: 2px solid #f6ccae;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        .payment-option:hover {
+            background-color: #fff9f5;
+        }
+
+        .payment-option.selected {
+            background-color: #f6ccae;
+            border-color: #e9b38d;
+            color: white;
+        }
+
+        .payment-option img {
+            height: 30px;
+            border-radius: 5px;
+        }
+
+        .benefit-info {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .payment-confirm-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #f2b990 0%, #f4ba91 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .qty-btn {
+            background: #f6ccae;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cart-total {
+            background: linear-gradient(90deg, #f7d8c2 0%, #f6ccae 100%);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .delivery-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.5);
+        }
+
+        .delivery-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .del-btn {
+            padding: 5px 15px;
+            border-radius: 15px;
+            border: 1px solid white;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .del-btn.active {
+            background: white;
+            color: #f6ccae;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #f2b990 0%, #f4ba91 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+
+        .auth-btn {
+            background: #3b1f35;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .auth-btn:hover {
+            background: #5a2e4f;
+            transform: translateY(-1px);
+        }
+
+        .form-group {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #3b1f35;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #e2c3b0;
+            border-radius: 12px;
+            font: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #c98c6a;
+            box-shadow: 0 0 0 3px rgba(201, 140, 106, 0.18);
+        }
+
+        .form-error {
+            min-height: 20px;
+            color: #a52c2c;
+            font-size: 13px;
+            margin: 5px 0 10px;
+        }
+
+        .modal-subtitle {
+            color: #705b64;
+            margin: -12px 0 20px;
+            line-height: 1.6;
+        }
+
+        .checkout-fields {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .checkout-fields .form-group {
+            margin-bottom: 12px;
+        }
+
+        .checkout-fields .form-input {
+            padding: 11px 12px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .secure-note {
+            color: #66705e;
+            font-size: 12px;
+            margin: 12px 0 0;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .auth-switch-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #e2c3b0;
+            border-radius: 14px;
+            background: #fff9f5;
+            color: #7a4a5e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .auth-switch-btn:hover {
+            background: #f8eadf;
+        }
+
+        footer {
+            background: linear-gradient(90deg, #f9d8c0 0%, #f5bb92 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="store-title" id="navTitle">SWEET AREA</div>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="showPage('home')" id="homeBtn">الصفحة الرئيسية</button>
+                <button class="nav-btn" onclick="showPage('products')" id="productsBtn">المنتجات</button>
+                <button class="nav-btn" onclick="showPage('cart')" id="cartBtn" style="position: relative;">
+                    <span id="cartBtnText">السلة</span>
+                    <span id="cartBadge" class="cart-badge hidden">0</span>
+                </button>
+                <button class="auth-btn" onclick="openAuthModal()" id="authBtn">تسجيل الدخول</button>
+                <button class="lang-btn" onclick="toggleLanguage()" id="langBtn">English</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="homePage">
+            <div class="hero">
+                <h1 id="heroTitle">sweet area store</h1>
+                <p id="heroSubtitle">أفخر أنواع الشوكولاتة</p>
+            </div>
+            <h2 class="section-title" id="bestSellersTitle">الأكثر مبيعاً</h2>
+            <div class="products-grid" id="bestSellersGrid"></div>
+        </div>
+
+        <div id="productsPage" class="hidden">
+            <h2 class="section-title" id="productsTitle">المنتجات</h2>
+            <div class="products-grid" id="allProductsGrid"></div>
+        </div>
+
+        <div id="cartPage" class="hidden">
+            <h2 class="section-title" id="cartTitle">السلة</h2>
+            <div id="cartContent"></div>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="payment-modal" onclick="event.stopPropagation()">
+            <div class="modal-title" id="modalTitleText">اختر طريقة الدفع</div>
+            <div class="payment-options">
+                <div class="payment-option" onclick="selectPayment('cash')" id="optCash">
+                    <span style="font-size: 24px;">💵</span>
+                    <span id="cashText">كاش (عند الاستلام)</span>
+                </div>
+                <div class="payment-option" onclick="selectPayment('benefit')" id="optBenefit">
+                    <div class="benefit-info">
+                        <div id="benefitText">بنفت (Benefit Pay)</div>
+                        <div style="font-weight: bold;">36388511</div>
+                    </div>
+                    <img src="https://www.benefit.bh/images/BenefitPay-logo.png" alt="Benefit">
+                </div>
+                <div class="payment-option" onclick="selectPayment('card')" id="optCard">
+                    <span style="font-size: 24px;">💳</span>
+                    <span id="cardText">بطاقة ائتمانية</span>
+                </div>
+            </div>
+            <div id="cardFields" class="checkout-fields hidden">
+                <div class="form-group">
+                    <label for="cardNumber" id="cardNumberLabel">رقم البطاقة</label>
+                    <input class="form-input" id="cardNumber" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000">
+                </div>
+                <div class="field-row">
+                    <div class="form-group">
+                        <label for="cardExpiry" id="cardExpiryLabel">تاريخ الانتهاء</label>
+                        <input class="form-input" id="cardExpiry" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group">
+                        <label for="cardCvv" id="cardCvvLabel">رمز الأمان</label>
+                        <input class="form-input" id="cardCvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123">
+                    </div>
+                </div>
+                <p class="secure-note" id="secureNote">🔒 بيانات الدفع محمية ولن يتم تخزينها.</p>
+            </div>
+            <div class="checkout-fields">
+                <div class="form-group">
+                    <label for="deliveryAddress" id="addressLabel">عنوان التوصيل</label>
+                    <input class="form-input" id="deliveryAddress" autocomplete="street-address" required>
+                </div>
+                <div class="form-group">
+                    <label for="deliveryPhone" id="phoneLabel">رقم الهاتف</label>
+                    <input class="form-input" id="deliveryPhone" type="tel" autocomplete="tel" required>
+                </div>
+            </div>
+            <button class="payment-confirm-btn" onclick="finalizeOrder()" id="modalConfirmBtn">تأكيد العملية</button>
+        </div>
+    </div>
+
+    <div id="authModal" class="modal-overlay" onclick="closeAuthModal(event)">
+        <div class="payment-modal" onclick="event.stopPropagation()">
+            <div class="modal-title" id="authTitle">تسجيل الدخول</div>
+            <p class="modal-subtitle" id="authSubtitle">سجّل دخولك لحفظ طلباتك وإتمام الشراء بسرعة.</p>
+            <form onsubmit="submitAuth(event)">
+                <div class="form-group hidden" id="nameGroup">
+                    <label for="authName" id="nameLabel">الاسم الكامل</label>
+                    <input class="form-input" id="authName" autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="authEmail" id="emailLabel">البريد الإلكتروني</label>
+                    <input class="form-input" id="authEmail" type="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="authPassword" id="passwordLabel">كلمة المرور</label>
+                    <input class="form-input" id="authPassword" type="password" minlength="6" autocomplete="current-password" required>
+                </div>
+                <div class="form-error" id="authError" role="alert"></div>
+                <button class="payment-confirm-btn" type="submit" id="authSubmit">دخول</button>
+            </form>
+            <button class="auth-switch-btn" type="button" onclick="toggleAuthMode()" id="authModeBtn">إنشاء حساب جديد</button>
+            <button class="auth-switch-btn" type="button" onclick="continueAsGuest()" id="guestBtn">المتابعة كزائر</button>
+        </div>
+    </div>
+
+    <footer>
+        <p id="footerText">© 2026 sweet area - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabaseUrl = 'https://sgtsjkkopfyiudrogavt.supabase.co';
+        const supabaseKey = 'sb_publishable_-oQQSv6ksMZhrJJRiAPieA_VWcAqpqx';
+        const supabaseClient = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: false
+            }
+        }) : null;
+
+        let currentLang = 'ar';
+        let cart = [];
+        let selectedMethod = null;
+        let isDelivery = false; // حالة خدمة التوصيل
+        let currentUser = null;
+        let authMode = 'login';
+
+        const translations = {
+            ar: {
+                storeName: 'sweet area',
+                home: 'الصفحة الرئيسية',
+                products: 'المنتجات',
+                cart: 'السلة',
+                bestSellers: 'الأكثر مبيعاً',
+                addToCart: 'أضف للسلة',
+                total: 'المجموع',
+                confirmOrder: 'تأكيد الطلب',
+                emptyCart: 'السلة فارغة',
+                price: 'دينار',
+                modalTitle: 'اختر طريقة الدفع',
+                cash: 'كاش (عند الاستلام)',
+                benefit: 'بنفت (Benefit Pay)',
+                modalConfirm: 'تأكيد',
+                success: 'تم تأكيد طلبك بنجاح! شكراً لك.',
+                footer: '© 2026 sweet area - جميع الحقوق محفوظة',
+                deliveryService: 'خدمة التوصيل',
+                yes: 'نعم',
+                no: 'لا',
+                signIn: 'تسجيل الدخول',
+                signOut: 'تسجيل الخروج',
+                authTitle: 'تسجيل الدخول',
+                authSubtitle: 'سجّل دخولك لحفظ طلباتك وإتمام الشراء بسرعة.',
+                email: 'البريد الإلكتروني',
+                password: 'كلمة المرور',
+                login: 'دخول',
+                guest: 'المتابعة كزائر',
+                invalidCredentials: 'يرجى إدخال بريد إلكتروني صحيح وكلمة مرور من 6 أحرف على الأقل.',
+                card: 'بطاقة ائتمانية',
+                cardNumber: 'رقم البطاقة',
+                expiry: 'تاريخ الانتهاء',
+                cvv: 'رمز الأمان',
+                secureNote: '🔒 بيانات الدفع محمية ولن يتم تخزينها.',
+                paymentError: 'يرجى إدخال بيانات البطاقة بشكل صحيح.'
+                ,address: 'عنوان التوصيل'
+                ,phone: 'رقم الهاتف'
+                ,name: 'الاسم الكامل'
+                ,createAccount: 'إنشاء حساب جديد'
+                ,haveAccount: 'لديك حساب؟ تسجيل الدخول'
+                ,signup: 'إنشاء الحساب'
+                ,signupSubtitle: 'أنشئ حساباً لحفظ طلباتك ومتابعتها.'
+                ,signupSuccess: 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا طلب منك ذلك.'
+            },
+            en: {
+                storeName: 'Sweet Area',
+                home: 'Home',
+                products: 'Products',
+                cart: 'Cart',
+                bestSellers: 'Best Sellers',
+                addToCart: 'Add to Cart',
+                total: 'Total',
+                confirmOrder: 'Confirm Order',
+                emptyCart: 'Cart is empty',
+                price: 'BHD',
+                modalTitle: 'Choose Payment Method',
+                cash: 'Cash on Delivery',
+                benefit: 'Benefit Pay',
+                modalConfirm: 'Confirm',
+                success: 'Order confirmed successfully! Thank you.',
+                footer: '© 2026 Sweet Area - All Rights Reserved',
+                deliveryService: 'Delivery Service',
+                yes: 'Yes',
+                no: 'No',
+                signIn: 'Sign in',
+                signOut: 'Sign out',
+                authTitle: 'Sign in',
+                authSubtitle: 'Sign in to save your orders and check out faster.',
+                email: 'Email address',
+                password: 'Password',
+                login: 'Sign in',
+                guest: 'Continue as guest',
+                invalidCredentials: 'Enter a valid email and a password with at least 6 characters.',
+                card: 'Credit card',
+                cardNumber: 'Card number',
+                expiry: 'Expiry date',
+                cvv: 'Security code',
+                secureNote: '🔒 Payment details are protected and never stored.',
+                paymentError: 'Please enter valid card details.'
+                ,address: 'Delivery address'
+                ,phone: 'Phone number'
+                ,name: 'Full name'
+                ,createAccount: 'Create an account'
+                ,haveAccount: 'Already have an account? Sign in'
+                ,signup: 'Create account'
+                ,signupSubtitle: 'Create an account to save and track your orders.'
+                ,signupSuccess: 'Account created. Check your email if confirmation is required.'
+            }
+        };
+
+        let products = [
+            { id: 1, name: { en: 'Milk Chocolate' }, price: 5, image: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400' },
+            { id: 2, name: { en: 'Dark Chocolate' }, price: 6, image: 'https://images.unsplash.com/photo-1548848864-b0f8e5b8a659?w=400' },
+            { id: 3, name: { en: 'Premium Truffles' }, price: 8, image: 'https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=400' }
+        ];
+
+        function getProductName(product) {
+            if (typeof product.name === 'string') return product.name;
+            if (product.name && product.name[currentLang]) return product.name[currentLang];
+            if (product.name_en) return product.name_en;
+            return 'Product';
+        }
+
+        async function loadProductsFromSupabase() {
+            if (!supabaseClient) return false;
+            try {
+                const { data, error } = await supabaseClient.from('products').select('*').eq('is_active', true);
+                if (error || !data || data.length === 0) return false;
+                products = data.map(item => ({
+                    id: item.id,
+                    name: { ar: item.name, en: item.name_en || item.name },
+                    name_en: item.name_en || item.name,
+                    price: Number(item.price),
+                    image: item.image_url || 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400'
+                }));
+                return true;
+            } catch (error) {
+                console.warn('Supabase products not available yet:', error);
+                return false;
+            }
+        }
+
+        function showPage(page) {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('productsPage').classList.add('hidden');
+            document.getElementById('cartPage').classList.add('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            if (page === 'home') {
+                document.getElementById('homePage').classList.remove('hidden');
+                document.getElementById('homeBtn').classList.add('active');
+            } else if (page === 'products') {
+                document.getElementById('productsPage').classList.remove('hidden');
+                document.getElementById('productsBtn').classList.add('active');
+            } else {
+                document.getElementById('cartPage').classList.remove('hidden');
+                document.getElementById('cartBtn').classList.add('active');
+                renderCart();
+            }
+        }
+
+        function addToCart(productId) {
+            const normalizedId = String(productId);
+            const product = products.find(p => String(p.id) === normalizedId);
+            if (!product) return;
+            const existing = cart.find(item => String(item.id) === normalizedId);
+            if (existing) existing.quantity++;
+            else cart.push({ ...product, quantity: 1 });
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cartBadge');
+            const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = total;
+            total > 0 ? badge.classList.remove('hidden') : badge.classList.add('hidden');
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('allProductsGrid');
+            const bestGrid = document.getElementById('bestSellersGrid');
+            const t = translations[currentLang];
+            const html = products.map(p => `
+                <div class="product-card">
+                    <img src="${p.image}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${getProductName(p)}</div>
+                        <div class="product-price">${Number(p.price)} ${t.price}</div>
+                        <button class="add-to-cart-btn" onclick="addToCart('${p.id}')">${t.addToCart}</button>
+                    </div>
+                </div>
+            `).join('');
+            grid.innerHTML = html;
+            bestGrid.innerHTML = html;
+        }
+
+        function toggleDelivery(val) {
+            isDelivery = val;
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartContent');
+            const t = translations[currentLang];
+            if (cart.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:50px;">${t.emptyCart} 🛒</div>`;
+                return;
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * item.quantity), 0);
+            const deliveryFee = isDelivery ? 2 : 0; // سعر التوصيل 2 دينار
+            const total = subtotal + deliveryFee;
+
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="product-name">${getProductName(item)}</div>
+                        <div>${Number(item.price) * item.quantity} ${t.price}</div>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+                    </div>
+                </div>
+            `).join('') + `
+                <div class="cart-total">
+                    <div class="delivery-section">
+                        <span style="font-weight:bold; font-size:18px;">${t.deliveryService}:</span>
+                        <div class="delivery-btns">
+                            <button class="del-btn ${isDelivery ? 'active' : ''}" onclick="toggleDelivery(true)">${t.yes}</button>
+                            <button class="del-btn ${!isDelivery ? 'active' : ''}" onclick="toggleDelivery(false)">${t.no}</button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-weight:bold; font-size:24px; color:white;">
+                        <span>${t.total}:</span> <span>${total} ${t.price}</span>
+                    </div>
+                    <button class="confirm-btn" onclick="confirmOrder()">${t.confirmOrder}</button>
+                </div>
+            `;
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => String(i.id) === String(id));
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) cart = cart.filter(i => String(i.id) !== String(id));
+            }
+            updateCartBadge();
+            renderCart();
+        }
+
+        function confirmOrder() {
+            if (!currentUser || !currentUser.id) {
+                document.getElementById('authError').textContent = currentLang === 'ar'
+                    ? 'سجّل الدخول أولاً لحفظ الطلب في حسابك.'
+                    : 'Please sign in first so your order can be saved.';
+                document.getElementById('authModal').classList.add('active');
+                return;
+            }
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closeModal(e) {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function selectPayment(method) {
+            if (method === 'card') {
+                alert(currentLang === 'ar'
+                    ? 'الدفع بالبطاقة غير مفعّل بعد. استخدم كاش أو Benefit Pay حالياً.'
+                    : 'Card payments are not configured yet. Please use cash or Benefit Pay.');
+                return;
+            }
+            selectedMethod = method;
+            document.getElementById('optCash').classList.remove('selected');
+            document.getElementById('optBenefit').classList.remove('selected');
+            document.getElementById('optCard').classList.remove('selected');
+            document.getElementById('cardFields').classList.toggle('hidden', method !== 'card');
+            if(method === 'cash') document.getElementById('optCash').classList.add('selected');
+            if(method === 'benefit') document.getElementById('optBenefit').classList.add('selected');
+            if(method === 'card') document.getElementById('optCard').classList.add('selected');
+        }
+
+        async function finalizeOrder() {
+            if (!selectedMethod) {
+                alert(currentLang === 'ar' ? 'يرجى اختيار طريقة الدفع أولاً' : 'Please select a payment method first');
+                return;
+            }
+            const { data: sessionData } = supabaseClient
+                ? await supabaseClient.auth.getSession()
+                : { data: { session: null } };
+            const sessionUser = sessionData.session ? sessionData.session.user : null;
+            if (!sessionUser) {
+                currentUser = null;
+                localStorage.removeItem('sweetAreaUser');
+                alert(currentLang === 'ar' ? 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.' : 'Your session expired. Please sign in again.');
+                closeModal();
+                openAuthModal();
+                return;
+            }
+            currentUser = { id: sessionUser.id, email: sessionUser.email };
+
+            const orderTotal = cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0) + (isDelivery ? 2 : 0);
+            const address = document.getElementById('deliveryAddress').value.trim();
+            const phone = document.getElementById('deliveryPhone').value.trim();
+            if (isDelivery && (!address || !phone)) {
+                alert(currentLang === 'ar' ? 'أدخل عنوان التوصيل ورقم الهاتف.' : 'Enter a delivery address and phone number.');
+                return;
+            }
+
+            try {
+                if (supabaseClient && currentUser && currentUser.id) {
+                    const { data: orderData, error: orderError } = await supabaseClient.from('orders').insert([
+                        {
+                            user_id: currentUser.id,
+                            status: 'pending',
+                            payment_method: selectedMethod,
+                            delivery: isDelivery,
+                            delivery_fee: isDelivery ? 2 : 0,
+                            delivery_address: address,
+                            customer_phone: phone,
+                            total: orderTotal,
+                            notes: `${address}${phone ? ` | ${phone}` : ''}`
+                        }
+                    ]).select().single();
+
+                    if (orderError) throw orderError;
+
+                    const itemsToInsert = cart.map(item => ({
+                        order_id: orderData.id,
+                        product_id: item.id,
+                        product_name: getProductName(item),
+                        quantity: item.quantity,
+                        unit_price: Number(item.price),
+                        total: Number(item.price) * item.quantity
+                    }));
+
+                    const { error: itemsError } = await supabaseClient.from('order_items').insert(itemsToInsert);
+                    if (itemsError) throw itemsError;
+
+                    const { error: paymentError } = await supabaseClient.from('payments').insert([{
+                        order_id: orderData.id,
+                        provider: selectedMethod,
+                        status: 'pending',
+                        amount: orderTotal
+                    }]);
+                    if (paymentError) throw paymentError;
+                }
+            } catch (error) {
+                console.error('Supabase order save failed:', error);
+                alert(currentLang === 'ar'
+                    ? `تعذر حفظ الطلب: ${error.message || 'تحقق من إعداد قاعدة البيانات والصلاحيات.'}`
+                    : `The order could not be saved: ${error.message || 'Check the database schema and permissions.'}`);
+                return;
+            }
+
+            alert(translations[currentLang].success);
+            cart = [];
+            selectedMethod = null;
+            isDelivery = false;
+            document.getElementById('cardFields').classList.add('hidden');
+            ['cardNumber', 'cardExpiry', 'cardCvv'].forEach(id => document.getElementById(id).value = '');
+            updateCartBadge();
+            closeModal();
+            showPage('home');
+        }
+
+        function openAuthModal() {
+            if (currentUser) {
+                if (confirm(currentLang === 'ar' ? 'هل تريد تسجيل الخروج؟' : 'Sign out of your account?')) {
+                    currentUser = null;
+                    localStorage.removeItem('sweetAreaUser');
+                    if (supabaseClient) supabaseClient.auth.signOut();
+                    updateAuthButton();
+                }
+                return;
+            }
+            document.getElementById('authError').textContent = '';
+            authMode = 'login';
+            updateAuthMode();
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeAuthModal(e) {
+            if (!e || e.target === document.getElementById('authModal')) {
+                document.getElementById('authModal').classList.remove('active');
+            }
+        }
+
+        function continueAsGuest() {
+            closeAuthModal();
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'signup' : 'login';
+            updateAuthMode();
+        }
+
+        function updateAuthMode() {
+            const signup = authMode === 'signup';
+            document.getElementById('nameGroup').classList.toggle('hidden', !signup);
+            document.getElementById('authTitle').textContent = signup ? translations[currentLang].createAccount : translations[currentLang].authTitle;
+            document.getElementById('authSubtitle').textContent = signup ? translations[currentLang].signupSubtitle : translations[currentLang].authSubtitle;
+            document.getElementById('authSubmit').textContent = signup ? translations[currentLang].signup : translations[currentLang].login;
+            document.getElementById('authModeBtn').textContent = signup ? translations[currentLang].haveAccount : translations[currentLang].createAccount;
+        }
+
+        async function submitAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
+                document.getElementById('authError').textContent = translations[currentLang].invalidCredentials;
+                return;
+            }
+
+            try {
+                if (supabaseClient) {
+                    const name = document.getElementById('authName').value.trim();
+                    const authResult = authMode === 'signup'
+                        ? await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name } } })
+                        : await supabaseClient.auth.signInWithPassword({ email, password });
+                    const { data, error } = authResult;
+                    if (error) throw error;
+                    if (!data.user) {
+                        alert(translations[currentLang].signupSuccess);
+                        updateAuthMode();
+                        return;
+                    }
+                    currentUser = { id: data.user.id, email: data.user.email };
+                } else {
+                    currentUser = { email };
+                }
+                localStorage.setItem('sweetAreaUser', JSON.stringify(currentUser));
+                document.getElementById('authModal').classList.remove('active');
+                document.getElementById('authEmail').value = '';
+                document.getElementById('authPassword').value = '';
+                document.getElementById('authName').value = '';
+                updateAuthButton();
+            } catch (error) {
+                document.getElementById('authError').textContent = error.message || translations[currentLang].invalidCredentials;
+            }
+        }
+
+        function updateAuthButton() {
+            const button = document.getElementById('authBtn');
+            button.textContent = currentUser ? currentUser.email : translations[currentLang].signIn;
+            button.title = currentUser ? translations[currentLang].signOut : '';
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const t = translations[currentLang];
+            document.getElementById('navTitle').textContent = t.storeName;
+            document.getElementById('homeBtn').textContent = t.home;
+            document.getElementById('productsBtn').textContent = t.products;
+            document.getElementById('cartBtnText').textContent = t.cart;
+            document.getElementById('langBtn').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+            document.getElementById('modalTitleText').textContent = t.modalTitle;
+            document.getElementById('cashText').textContent = t.cash;
+            document.getElementById('benefitText').textContent = t.benefit;
+            document.getElementById('modalConfirmBtn').textContent = t.modalConfirm;
+            document.getElementById('cardText').textContent = t.card;
+            document.getElementById('authTitle').textContent = t.authTitle;
+            document.getElementById('authSubtitle').textContent = t.authSubtitle;
+            document.getElementById('emailLabel').textContent = t.email;
+            document.getElementById('passwordLabel').textContent = t.password;
+            document.getElementById('authSubmit').textContent = t.login;
+            document.getElementById('guestBtn').textContent = t.guest;
+            document.getElementById('cardNumberLabel').textContent = t.cardNumber;
+            document.getElementById('cardExpiryLabel').textContent = t.expiry;
+            document.getElementById('cardCvvLabel').textContent = t.cvv;
+            document.getElementById('secureNote').textContent = t.secureNote;
+            document.getElementById('addressLabel').textContent = t.address;
+            document.getElementById('phoneLabel').textContent = t.phone;
+            document.getElementById('nameLabel').textContent = t.name;
+            updateAuthMode();
+            updateAuthButton();
+            document.getElementById('bestSellersTitle').textContent = t.bestSellers; // إصلاح العنوان
+            document.getElementById('productsTitle').textContent = t.products;
+            document.getElementById('cartTitle').textContent = t.cart;
+            document.getElementById('footerText').textContent = t.footer;
+
+            if(!document.getElementById('cartPage').classList.contains('hidden')) renderCart();
+        }
+
+        async function initStore() {
+            await loadProductsFromSupabase();
+            renderProducts();
+            updateAuthButton();
+
+            if (supabaseClient) {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session && session.user) {
+                    currentUser = { id: session.user.id, email: session.user.email };
+                    localStorage.setItem('sweetAreaUser', JSON.stringify(currentUser));
+                } else {
+                    currentUser = null;
+                    localStorage.removeItem('sweetAreaUser');
+                }
+                updateAuthButton();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => initStore());
+        } else {
+            initStore();
+        }
+    </script>
+</body>
+</html>
